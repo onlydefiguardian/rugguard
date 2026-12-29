@@ -1,0 +1,1 @@
+{"description":"Token safety check for agents: honeypot, tax, ownership and liquidity screening before touching a token.","engines":{"node":">=18"},"keywords":["token-safety","honeypot","rug-check","x402","crypto","agents"],"license":"MIT","main":"server.mjs","name":"rugguard","scripts":{"start":"node server.mjs","test":"node test/smoke.mjs"},"type":"module","version":"1.1.0"}
