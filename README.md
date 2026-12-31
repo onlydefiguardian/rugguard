@@ -98,6 +98,15 @@ OpenAPI 3.0 description of the API, for agent tooling and registries.
 
 Each red flag adds points. A honeypot adds 100 and forces `HIGH RISK`. Taxes, hidden ownership and missing liquidity are weighted heaviest because they are the flags that actually trap funds. The score is capped at 100. Reasons are always returned, so the verdict is explainable rather than a black box.
 
+## Agent policy gate
+
+`lib/policy.mjs` turns a safety report into an `allow`, `review` or
+`deny` decision for an automated agent, with a reason for every check
+that did not pass and a suggested maximum position size tied to pool
+liquidity. A confirmed honeypot is always denied, unknown tax reviews
+instead of reading as zero, and thin or missing liquidity denies by
+default. See [docs/agent-policy.md](docs/agent-policy.md).
+
 ## Tests
 
 ```bash
