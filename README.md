@@ -1,5 +1,7 @@
 # RugGuard
 
+[![Tests](https://github.com/onlydefiguardian/rugguard/actions/workflows/test.yml/badge.svg)](https://github.com/onlydefiguardian/rugguard/actions/workflows/test.yml)
+
 Token safety check for agents and traders. Screen a token contract for honeypot behaviour, punitive taxes, hidden ownership, mintable supply, proxy logic and thin liquidity before touching it.
 
 One call returns a plain verdict, a 0 to 100 risk score and human readable reasons, so an automated agent can decide to proceed, slow down or walk away.
@@ -113,7 +115,7 @@ default. See [docs/agent-policy.md](docs/agent-policy.md).
 npm test
 ```
 
-Smoke tests boot the server on a test port and verify the health endpoint, input validation, the 402 payment challenge and the OpenAPI document.
+Smoke tests boot the server on a test port and verify the health endpoint, input validation, the 402 payment challenge and the OpenAPI document. Policy tests cover the agent decision gate, including honeypot denial, unknown tax, thin liquidity and position sizing. GitHub Actions runs the full suite and a secret scan on Node.js 18, 20 and 22 for every push and pull request.
 
 ## Disclaimer
 

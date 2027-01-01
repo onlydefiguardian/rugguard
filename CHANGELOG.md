@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Added GitHub Actions test workflow for Node.js 18, 20 and 22, with a committed secret scan before the test suite.
+- Added structured bug report and feature request issue forms, plus a pull request template with scoring risk notes.
 - Added CONTRIBUTING guide with scoring change rules.
 - Added SECURITY policy and vulnerability reporting route.
 - Started daily professional GitHub program: tests, docs, features, and genuine external contributions.
