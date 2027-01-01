@@ -1,0 +1,54 @@
+name: Feature request
+description: Propose a new safety check, chain, policy rule, or developer tool
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        RugGuard outputs must stay explainable. Every scoring or policy
+        change needs a human readable reason an agent can act on.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - New safety check
+        - Chain coverage
+        - Agent policy gate
+        - HTTP API or x402
+        - Examples or documentation
+        - Tests or CI
+      default: 0
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What risk or workflow gap exists today? Include a public token example when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe the check, verdict effect, policy decision, and reason text you expect.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List the tests or examples that would prove this works, including a false positive guard.
+      placeholder: |
+        - Risky fixture returns HIGH RISK with a clear reason
+        - Clean fixture stays SAFE
+        - npm test passes
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other data sources or approaches you evaluated, and their tradeoffs.

@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a wrong verdict, broken endpoint, or failing test
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Never include private keys, seed phrases,
+        API keys, or wallet credentials in an issue.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Safety verdict or risk score
+        - Agent policy gate
+        - HTTP API or x402 challenge
+        - Examples or documentation
+        - Tests or CI
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: chain
+    attributes:
+      label: Chain ID
+      description: Use 1 for Ethereum, 56 for BNB Chain, or 8453 for Base.
+      placeholder: "56"
+  - type: input
+    id: token
+    attributes:
+      label: Token contract address
+      description: Public contract address only. Leave blank for non-token bugs.
+      placeholder: "0x..."
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What verdict, score, decision, or response did you expect, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Paste the relevant response or test output with secrets removed.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Smallest command, request, or test case that reproduces the problem.
+      placeholder: |
+        1. Run npm test
+        2. Call GET /v1/safety?address=0x...&chain=56
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version and operating system.
+      placeholder: "Node 22, Ubuntu 24.04"
