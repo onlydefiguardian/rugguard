@@ -40,6 +40,16 @@ try {
   assert.ok(unpaid.headers.get("payment-required"), "PAYMENT-REQUIRED header present");
   console.log("ok x402 challenge");
 
+  const healthRes = await fetch(`${base}/v1/health`);
+  assert.equal(healthRes.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(healthRes.headers.get("cache-control"), "no-store");
+  console.log("ok security headers");
+
+  const post = await fetch(`${base}/v1/health`, { method: "POST" });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get("allow"), "GET");
+  console.log("ok method guard");
+
   const spec = await (await fetch(`${base}/openapi.json`)).json();
   assert.equal(spec.info.title, "RugGuard API");
   assert.ok(spec.paths["/v1/safety"]);
