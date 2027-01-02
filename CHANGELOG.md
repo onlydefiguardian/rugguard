@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Security hardening: upstream and payment facilitator calls now time out instead of hanging a paid request, missing GoPlus contract data can no longer produce a SAFE verdict, responses carry nosniff and no store headers, non GET methods are rejected, and internal error details are no longer exposed. Reports now include dataSources so agents can see which checks actually ran.
 - Added GitHub Actions test workflow for Node.js 18, 20 and 22, with a committed secret scan before the test suite.
 - Added structured bug report and feature request issue forms, plus a pull request template with scoring risk notes.
 - Added CONTRIBUTING guide with scoring change rules.

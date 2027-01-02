@@ -12,6 +12,8 @@ const NETWORK = "eip155:8453";
 const PRICE_ATOMIC = "5000"; // $0.005 USDC (6 decimals)
 // Facilitator must support x402 v2 exact settlement on Base mainnet (eip155:8453).
 const FACILITATOR = process.env.X402_FACILITATOR || "https://facilitator.payai.network";
+const UPSTREAM_TIMEOUT_MS = 8000;
+const FACILITATOR_TIMEOUT_MS = 10000;
 
 const CHAINS = { "1": "ethereum", "56": "bsc", "8453": "base" };
 const GOPLUS_CHAIN = { "1": "1", "56": "56", "8453": "8453" };
@@ -42,7 +44,7 @@ function send402(res, resourceUrl) {
 }
 function decodePayment(h) { try { return JSON.parse(Buffer.from(h, "base64").toString("utf8")); } catch { try { return JSON.parse(Buffer.from(h, "base64url").toString("utf8")); } catch { return null; } } }
 async function facilitator(path, body) {
-  const r = await fetch(`${FACILITATOR}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(`${FACILITATOR}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(FACILITATOR_TIMEOUT_MS) });
   let data = null; try { data = JSON.parse(await r.text()); } catch {}
   return { ok: r.ok, data };
 }
@@ -71,7 +73,9 @@ function num(x) { const n = parseFloat(x); return Number.isFinite(n) ? n : 0; }
 function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || ""); }
 
 async function fetchJson(url) {
-  const r = await fetch(url, { headers: { Accept: "application/json" } });
+  let r;
+  try { r = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+  } catch { return null; }
   if (!r.ok) return null;
   try { return await r.json(); } catch { return null; }
 }
@@ -90,6 +94,7 @@ async function safetyCheck(address, chainId) {
   let score = 0;
   const flag = (pts, text) => { score += pts; reasons.push(text); };
 
+  if (!g) flag(35, "Contract security data unavailable from GoPlus, so honeypot, tax and ownership could not be verified. Treat as unverified, not safe.");
   const honeypot = g?.is_honeypot === "1";
   if (honeypot) flag(100, "Honeypot: sells are blocked on-chain.");
   const buyTax = num(g?.buy_tax), sellTax = num(g?.sell_tax);
@@ -137,6 +142,7 @@ async function safetyCheck(address, chainId) {
       priceUsd: best.priceUsd || null, liquidityUsd: liq,
       volume24h: best.volume?.h24 || null, marketCap: best.marketCap || best.fdv || null,
     } : null,
+    dataSources: { goplus: Boolean(g), dexscreener: Boolean(ds) },
     checkedAt: new Date().toISOString(),
   };
 }
@@ -144,7 +150,15 @@ async function safetyCheck(address, chainId) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Cache-Control", "no-store");
   try {
+    if (req.method !== "GET") {
+      res.writeHead(405, { "Content-Type": "application/json", Allow: "GET" });
+      res.end(JSON.stringify({ error: "Method not allowed. Use GET." }));
+      return;
+    }
     if (url.pathname === "/v1/health") {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ status: "ok", service: "rugguard-api", time: new Date().toISOString(), uptimeSec: Math.floor(process.uptime()) }));
@@ -172,7 +186,7 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify({ error: "Not found. See /openapi.json." }));
   } catch (e) {
     res.writeHead(500, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ error: "Internal error", detail: String(e?.message || e).slice(0, 200) }));
+    res.end(JSON.stringify({ error: "Internal error" }));
   }
 });
 
